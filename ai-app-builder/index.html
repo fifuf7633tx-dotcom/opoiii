@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>অ্যাপ গড়ি — AI দিয়ে অ্যাপ বানান</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232547f5'/%3E%3Cpath d='M20 34l8 8 16-20' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">গ</span>
+      <div>
+        <h1>অ্যাপ গড়ি</h1>
+        <p>বলুন কী চান, AI বানিয়ে দেবে</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="openSettings" aria-label="সেটিং">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <div class="toolbar">
+    <label for="modelSelect">মডেল</label>
+    <select id="modelSelect"></select>
+    <button class="text-btn" id="newChat">নতুন চ্যাট</button>
+  </div>
+
+  <main id="chat" class="chat" aria-live="polite">
+    <section id="empty" class="empty">
+      <h2>কী অ্যাপ বানাতে চান?</h2>
+      <p>অ্যাপের আইডিয়া লিখুন, বা কীভাবে বানাতে হবে বুঝিয়ে বলুন। AI পুরো প্রজেক্ট তৈরি করে ZIP ও GitHub লিংক দেবে।</p>
+      <div id="hint" class="hint" hidden>
+        শুরুর আগে উপরের ডানদিকের সেটিং আইকন থেকে Google AI Studio API key ও GitHub token দিয়ে সেভ করুন।
+      </div>
+      <div class="chips">
+        <button class="chip" data-p="একটি সুন্দর টু-ডু লিস্ট ওয়েব অ্যাপ বানাও, বাংলা ইন্টারফেস, ডেটা ব্রাউজারে সেভ হবে।">টু-ডু লিস্ট ওয়েব অ্যাপ</button>
+        <button class="chip" data-p="একটি খরচের হিসাব রাখার অ্যাপ বানাও, মাসভিত্তিক সারাংশ ও চার্টসহ।">খরচের হিসাব অ্যাপ</button>
+        <button class="chip" data-p="একটি সিম্পল Android অ্যাপের প্রজেক্ট বানাও, যেটা GitHub Actions দিয়ে APK বিল্ড হবে।">GitHub Actions দিয়ে Android APK</button>
+      </div>
+    </section>
+  </main>
+
+  <form class="composer" id="composer">
+    <textarea id="input" rows="1" placeholder="আপনার অ্যাপের প্রম্পট লিখুন…" aria-label="প্রম্পট"></textarea>
+    <button type="submit" id="sendBtn" class="send" aria-label="পাঠান">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+  </form>
+</div>
+
+<dialog id="settings">
+  <form method="dialog" class="dlg" id="settingsForm">
+    <div class="dlg-head">
+      <h3>সেটিং</h3>
+      <button type="button" class="icon-btn" id="closeSettings" aria-label="বন্ধ করুন">✕</button>
+    </div>
+
+    <label class="field">
+      <span>Google AI Studio API Key</span>
+      <div class="secret">
+        <input type="password" id="keyInput" placeholder="AIza…" autocomplete="off" spellcheck="false">
+        <button type="button" class="text-btn" data-toggle="keyInput">দেখুন</button>
+      </div>
+      <small><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> থেকে বিনামূল্যে নিন।</small>
+    </label>
+
+    <label class="field">
+      <span>GitHub Token</span>
+      <div class="secret">
+        <input type="password" id="ghInput" placeholder="ghp_… বা github_pat_…" autocomplete="off" spellcheck="false">
+        <button type="button" class="text-btn" data-toggle="ghInput">দেখুন</button>
+      </div>
+      <small>Classic token-এ <b>repo</b> ও <b>workflow</b> অনুমতি দিন।</small>
+    </label>
+
+    <label class="field">
+      <span>নতুন রিপোজিটরি</span>
+      <select id="visInput">
+        <option value="public">Public (ZIP লিংক সবাই খুলতে পারবে)</option>
+        <option value="private">Private (শুধু আপনি)</option>
+      </select>
+    </label>
+
+    <div class="field">
+      <button type="button" class="ghost" id="refreshModels">API থেকে মডেল তালিকা আপডেট করুন</button>
+      <small id="modelsInfo"></small>
+    </div>
+
+    <button type="submit" class="primary" id="saveBtn">সেভ করুন</button>
+    <p class="note">সবকিছু শুধু আপনার ব্রাউজারে থাকে। Google ও GitHub ছাড়া আর কোথাও পাঠানো হয় না।</p>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
